@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMM Organic Master</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #0b0e11; color: #e9eaeb; }
+        .card { background-color: #1e2329; border: 1px solid #333; color: white; border-radius: 12px; }
+        .form-control { background-color: #2b2f36; border: 1px solid #444; color: white; }
+        .form-control:focus { background-color: #2b2f36; color: white; border-color: #f0b90b; box-shadow: none; }
+        #log-window { height: 300px; overflow-y: auto; background: #000; border-radius: 8px; padding: 15px; font-family: monospace; color: #00ff00; font-size: 13px; }
+        .btn-warning { background-color: #f0b90b; border: none; font-weight: bold; }
+    </style>
+</head>
+<body class="container py-5">
+    <div class="row">
+        <div class="col-md-5">
+            <div class="card p-4 mb-4">
+                <h3 class="text-warning">SMM Organic Bot</h3>
+                <p class="text-secondary small">API Based Organic Delivery Tool</p>
+                <div class="mb-3"><input type="text" id="api_url" class="form-control" placeholder="API URL (e.g. https://panel.com/api/v2)"></div>
+                <div class="mb-3"><input type="password" id="api_key" class="form-control" placeholder="Your API Key"></div>
+                <div class="mb-3"><input type="text" id="link" class="form-control" placeholder="Video/Post Link"></div>
+                <div class="mb-3"><input type="number" id="views" class="form-control" placeholder="Total Views"></div>
+                
+                <h6 class="mt-4">Service IDs (From Panel)</h6>
+                <div class="row g-2">
+                    <div class="col-4"><input type="text" id="s_v" class="form-control" placeholder="Views ID"></div>
+                    <div class="col-4"><input type="text" id="s_l" class="form-control" placeholder="Likes ID"></div>
+                    <div class="col-4"><input type="text" id="s_c" class="form-control" placeholder="Comm ID"></div>
+                    <div class="col-4"><input type="text" id="s_r" class="form-control" placeholder="Repost ID"></div>
+                    <div class="col-4"><input type="text" id="s_f" class="form-control" placeholder="Fav ID"></div>
+                    <div class="col-4"><input type="text" id="s_s" class="form-control" placeholder="Share ID"></div>
+                </div>
+                <button onclick="startCampaign()" class="btn btn-warning w-100 mt-4">LAUNCH ORGANIC PATH</button>
+            </div>
+        </div>
+        <div class="col-md-7">
+            <div class="card p-4">
+                <h4>Live Console</h4>
+                <div id="stat-info" class="mb-2 text-info">Waiting for input...</div>
+                <div id="log-window"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function startCampaign() {
+            const data = {
+                api_url: document.getElementById('api_url').value,
+                api_key: document.getElementById('api_key').value,
+                link: document.getElementById('link').value,
+                views: document.getElementById('views').value,
+                services: {
+                    v: document.getElementById('s_v').value,
+                    l: document.getElementById('s_l').value,
+                    c: document.getElementById('s_c').value,
+                    r: document.getElementById('s_r').value,
+                    f: document.getElementById('s_f').value,
+                    s: document.getElementById('s_s').value
+                }
+            };
+            fetch('/start', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)})
+            .then(res => {
+                alert("Organic Campaign Started!");
+                setInterval(updateStatus, 3000);
+            });
+        }
+
+        function updateStatus() {
+            fetch('/status').then(res => res.json()).then(data => {
+                const logs = document.getElementById('log-window');
+                const stat = document.getElementById('stat-info');
+                for (let id in data) {
+                    stat.innerHTML = `<b>Status:</b> ${data[id].status} | <b>Total Sent:</b> ${data[id].sent}`;
+                    logs.innerHTML = data[id].logs.map(l => `<div>> ${l}</div>`).reverse().join('');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
